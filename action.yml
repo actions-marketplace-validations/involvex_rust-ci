@@ -39,7 +39,7 @@ inputs:
   clippy-args:
     description: Extra arguments for cargo clippy
     required: false
-    default: "--all-targets -- -D warnings"
+    default: "--all-targets"
   test-args:
     description: Extra arguments for cargo test
     required: false
@@ -68,6 +68,12 @@ runs:
       uses: Swatinem/rust-cache@v2
       with:
         workspaces: ${{ inputs.working-directory }}
+
+    - name: Ensure clippy on active toolchain
+      if: inputs.clippy == 'true'
+      run: rustup component add clippy
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
 
     - name: Clippy
       if: inputs.clippy == 'true'

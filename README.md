@@ -35,7 +35,7 @@ jobs:
 | `clippy` | `true` | Run `cargo clippy` |
 | `test` | `true` | Run `cargo test` |
 | `build` | `true` | Run `cargo build` |
-| `clippy-args` | `--all-targets -- -D warnings` | Extra args for clippy |
+| `clippy-args` | `--all-targets` | Extra args for clippy (add `-- -D warnings` to fail on lints) |
 | `test-args` | _(empty)_ | Extra args for test |
 | `build-args` | `--release` | Extra args for build |
 | `working-directory` | `.` | Directory of the Cargo project |
