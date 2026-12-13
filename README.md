@@ -1,119 +1,62 @@
-# Install Rust Toolchain
+# Involvex Rust CI
 
-This GitHub Action installs a Rust toolchain using rustup. It is designed for
-one-line concise usage and good defaults.
+GitHub Action that installs a Rust toolchain and runs **clippy**, **test**, and
+**build --release** in one step.
 
-<br>
-
-## Example workflow
+## Usage
 
 ```yaml
-name: test suite
-on: [push, pull_request]
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+
+permissions:
+  contents: read
 
 jobs:
-  test:
-    name: cargo test
+  rust:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@stable
-      - run: cargo test --all-features
+      - uses: actions/checkout@v4
+      - uses: involvex/rust-ci@v1
 ```
-
-The selection of Rust toolchain is made based on the particular @rev of this
-Action being requested. For example "dtolnay/rust-toolchain@nightly" pulls in
-the nightly Rust toolchain, while "dtolnay/rust-toolchain@1.89.0" pulls in
-1.89.0.
-
-<br>
 
 ## Inputs
 
-All inputs are optional.
+| Name | Default | Description |
+|------|---------|-------------|
+| `toolchain` | `stable` | Rustup toolchain (`stable`, `nightly`, `1.85.0`, …) |
+| `components` | `clippy` | Comma-separated rustup components |
+| `targets` | _(empty)_ | Comma-separated target triples |
+| `cache` | `true` | Enable `Swatinem/rust-cache` |
+| `clippy` | `true` | Run `cargo clippy` |
+| `test` | `true` | Run `cargo test` |
+| `build` | `true` | Run `cargo build` |
+| `clippy-args` | `--all-targets -- -D warnings` | Extra args for clippy |
+| `test-args` | _(empty)_ | Extra args for test |
+| `build-args` | `--release` | Extra args for build |
+| `working-directory` | `.` | Directory of the Cargo project |
 
-<table>
-<tr>
-  <th>Name</th>
-  <th>Description</th>
-</tr>
-<tr>
-  <td><code>toolchain</code></td>
-  <td>
-    Rustup toolchain specifier e.g. <code>stable</code>, <code>nightly</code>, <code>1.89.0</code>, <code>nightly-2025-01-01</code>.
-    <b>Important: the default is to match the @rev as described above.</b>
-    When passing an explicit <code>toolchain</code> as an input instead of @rev, you'll want to use "dtolnay/rust-toolchain@master" as the revision of the action.
-  </td>
-</tr>
-<tr>
-  <td><code>targets</code></td>
-  <td>Comma-separated string of additional targets to install e.g. <code>wasm32-unknown-unknown</code></td>
-</tr>
-<tr>
-  <td><code>components</code></td>
-  <td>Comma-separated string of additional components to install e.g. <code>clippy, rustfmt</code></td>
-</tr>
-</table>
-
-<br>
-
-## Outputs
-
-<table>
-<tr>
-  <th>Name</th>
-  <th>Description</th>
-</tr>
-<tr>
-  <td><code>cachekey</code></td>
-  <td>A short hash of the installed rustc version, appropriate for use as a cache key. <code>"20250627a831"</code></td>
-</tr>
-<tr>
-  <td><code>name</code></td>
-  <td>Rustup's name for the selected version of the toolchain, like <code>"1.62.0"</code>. Suitable for use with <code>cargo +${{steps.toolchain.outputs.name}}</code>.</td>
-</tr>
-</table>
-
-<br>
-
-## Toolchain expressions
-
-The following forms are available for projects that use a sliding window of
-compiler support.
+### Example: skip release build
 
 ```yaml
-     # Installs the most recent stable toolchain as of the specified time
-     # offset, which may be written in years, months, weeks, or days.
-  - uses: dtolnay/rust-toolchain@master
-    with:
-      toolchain: stable 18 months ago
+- uses: involvex/rust-ci@v1
+  with:
+    build: "false"
 ```
+
+### Example: workspace package tests
 
 ```yaml
-     # Installs the stable toolchain which preceded the most recent one by
-     # the specified number of minor versions.
-  - uses: dtolnay/rust-toolchain@master
-    with:
-      toolchain: stable minus 8 releases
+- uses: involvex/rust-ci@v1
+  with:
+    test-args: "-p app -p telemetry"
+    clippy-args: "--workspace --all-targets -- -D warnings"
 ```
-
-<br>
-
-## Choice of full-length commit SHA
-
-In a workflow that [pins the action][pin] using a full-length commit SHA (as
-opposed to something like @nightly or @1.89.0) it is required that you pick a
-SHA that is within the history of the master branch. Any commit that is not
-within the history of master will eventually get garbage-collected and your
-workflows will fail.
-
-[pin]: https://docs.github.com/en/actions/reference/security/secure-use#using-third-party-actions
-
-<br>
 
 ## License
 
-The scripts and documentation in this project are released under the [MIT
-License].
-
-[MIT License]: LICENSE
+MIT
